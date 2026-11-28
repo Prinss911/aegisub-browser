@@ -35,3 +35,11 @@ persis sama dengan container E2E.
 Container uji dihapus setelah verifikasi (`docker rm aegisub-verify`).
 
 **Fix D-014 terverifikasi durable di image rebuild.**
+
+## Pasca-publish (2026-11-29)
+
+CI run 46168560793 (tag `v3.5.1-r2`) SUCCESS 1m30s → `ghcr.io/reffbtc/aegisub-browser:3.5.1-r2`
+ter-publish & ter-pull di NAS. Container E2E di-recreate dari image ter-publish itu
+(docker run ulang, port 13000): supervisor 4 mozc, profile ter-seed di volume baru,
+Aegisub alive, HTTP 401 — `poin9-e2e-r2-live.png`. Compose install (`:3.5.1-r2`)
+kini membawa fix D-014 ke jalur install kanonis.

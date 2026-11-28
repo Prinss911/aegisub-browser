@@ -3,8 +3,8 @@
 > **Satu-satunya sumber status proyek.** Diupdate real-time setiap ada kemajuan.
 > **Aturan:** jangan lanjut ke fase berikutnya sebelum semua item GATE fase aktif dicentang dan ada bukti. Bukti disimpan di `docs/evidence/` atau ditautkan dari file docs.
 
-- **Fase aktif:** Fase 6 — Dokumentasi & handoff *(Fase 5 selesai 2026-11-28 — 9/9 gate lulus; container E2E `aegisub-e2e` dari GHCR `aegisub-browser:3.5.1` lulus semua poin + CJK typing terbukti)*
-- **Terakhir update:** 2026-11-28 (Fase 5 selesai: 9 poin E2E + metrik + CJK; fix IME durable = D-014)
+- **Fase aktif:** SELESAI — semua fase lulus *(Fase 5 selesai 2026-11-28, 9/9 gate; Fase 6 selesai 2026-11-29 — release `v3.5.1-r2` ter-publish di GHCR, container E2E jalan dari image ter-publish)*
+- **Terakhir update:** 2026-11-29 (release 3.5.1-r2: fix IME D-014 + pin baseimage D-015 ter-publish via CI run 46168560793)
 - **Handoff terakhir:** `docs/HANDOFF.md`
 - **Repositori:** `H:\project\gemini cli\aegisub` (branch `main`)
 - **Target akhir:** satu app ZimaOS (Docker + compose `x-casaos`) yang menjalankan Aegisup upstream penuh, diakses dari browser, terasa seperti desktop.
@@ -110,5 +110,5 @@
 - **Output:** `README.md` (fitur, install ZimaOS langkah demi langkah + contoh compose, env, backup, update, troubleshooting, batasan), `docs/HANDOFF.md` final + resume prompt.
 - **Skill:** docs-generator/docs-linter, handoff, verification-before-completion.
 - **GATE:**
-  - [ ] README.md Indonesia lengkap dan akurat terhadap image final
-  - [ ] Handoff final tersimpan + resume prompt siap paste
+  - [x] README.md Indonesia lengkap dan akurat terhadap image final — bukti: README (fitur + bukti E2E 9 poin + CJK teruji + troubleshooting IME + tag `-r2`); install path `:3.5.1-r2` = image yang sama dengan yang diuji
+  - [x] Handoff final tersimpan + resume prompt siap paste — bukti: `docs/HANDOFF.md` (snapshot semua fase + D-001…D-015 + resume prompt)
