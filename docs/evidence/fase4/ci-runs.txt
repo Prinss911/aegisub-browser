@@ -1,0 +1,13 @@
+completed	success	Port Aegisub 3.5.1 to the browser on ZimaOS	build-image	v3.5.1	push	46158175630	6m36s	2026-11-28T15:07:19Z
+completed	success	Port Aegisub 3.5.1 to the browser on ZimaOS	build-image	main	push	46158175592	6m54s	2026-11-28T15:07:19Z
+build-push	Build and push	2026-11-28T15:11:53.8722825Z #23 DONE 0.0s
+build-push	Build and push	2026-11-28T15:12:02.7249222Z #22 pushing manifest for ghcr.io/reffbtc/aegisub-browser:3.5.1@sha256:891185ae5cb77f8abca257b82c1b5fdaa1692ecebbf1406e3d59192a3aea5923
+build-push	Build and push	2026-11-28T15:12:05.3873300Z #22 pushing manifest for ghcr.io/reffbtc/aegisub-browser:3.5.1@sha256:891185ae5cb77f8abca257b82c1b5fdaa1692ecebbf1406e3d59192a3aea5923 2.7s done
+build-push	Build and push	2026-11-28T15:12:05.6369395Z #22 pushing manifest for ghcr.io/reffbtc/aegisub-browser:latest@sha256:891185ae5cb77f8abca257b82c1b5fdaa1692ecebbf1406e3d59192a3aea5923
+build-push	Build and push	2026-11-28T15:12:06.4027199Z #22 pushing manifest for ghcr.io/reffbtc/aegisub-browser:latest@sha256:891185ae5cb77f8abca257b82c1b5fdaa1692ecebbf1406e3d59192a3aea5923 0.8s done
+build-push	Build and push	2026-11-28T15:12:06.4029135Z #22 DONE 20.9s
+build-push	Build and push	2026-11-28T15:13:43.7964906Z #24 DONE 110.1s
+build-push	Build and push	2026-11-28T15:13:43.8300778Z #25 DONE 0.0s
+Status: Downloaded newer image for ghcr.io/reffbtc/aegisub-browser:3.5.1
+ghcr.io/reffbtc/aegisub-browser:3.5.1
+ghcr.io/reffbtc/aegisub-browser:3.5.1 2.58GB

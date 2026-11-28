@@ -64,15 +64,15 @@
 - **Skill:** systematic-debugging, security-and-hardening, browser-use:web-gui-tester (uji manual cepat).
 - **Definition of Done:** checklist di bawah lulus dengan bukti (bukti final dikumpulkan ulang di Fase 5).
 - **GATE:**
-  - [ ] URL → Aegisub langsung fullscreen di tab, auto-start + auto-restart saat crash
-  - [ ] Resolusi mengikuti ukuran jendela browser otomatis
-  - [ ] Audio terdengar di browser, sinkron dengan video
-  - [ ] Clipboard dua arah browser ↔ Aegisub
-  - [ ] Dokumentasi shortcut yang bentrok + alternatif (keyboard-lock/fullscreen)
-  - [ ] Input CJK bisa diketik; font CJK + emoji terinstall; folder /fonts untuk font kustom
-  - [ ] Upload/download file; volume /DATA (Media, AppData/aegisub/config, AppData/aegisub/fonts) terlihat di Aegisub
-  - [ ] Cache index FFMS2 & config Aegisub persisten antar restart/update
-  - [ ] PUID/PGID benar — file hasil save bukan root-owned
+  - [~] URL → Aegisub langsung fullscreen di tab, auto-start + auto-restart saat crash — auto-start ✓ + **auto-restart terbukti** (kill -9 → pid baru dalam 6 dtk, `smoke-test-fase3.md` CHECK 4); buka URL & fullscreen di browser nyata = **Fase 5 poin 1**
+  - [~] Resolusi mengikuti ukuran jendela browser otomatis — resize KasmVNC built-in (spike Fase 1 K4); bukti final = **Fase 5 poin 8**
+  - [~] Audio terdengar di browser, sinkron dengan video — jalur PulseAudio terbukti (pactl `/defaults/native`, backend compiled); suara di telinga = **Fase 5 poin 4**
+  - [~] Clipboard dua arah browser ↔ Aegisub — KasmVNC built-in; bukti final = **Fase 5 poin 6**
+  - [x] Dokumentasi shortcut yang bentrok + alternatif (keyboard-lock/fullscreen) — bukti: `README.md` §"Shortcut yang bentrok di browser"
+  - [~] Input CJK bisa diketik; font CJK + emoji terinstall; folder /fonts — **fonts terbukti** (Noto CJK=15, emoji=1, scan `/config/fonts`=10, CHECK 3) + **IME wiring terbukti** (fcitx5 hidup + `GTK_IM_MODULE=fcitx` di env proses aegisub, CHECK 5); ketikan CJK nyata via browser = bukti tambahan di sesi Fase 5
+  - [~] Upload/download file; volume /DATA terlihat di Aegisub — **volume terbukti** (`/data/media` = Movies/Music/TV Shows, CHECK 2); upload/download via UI browser = Fase 5; jalur SMB share tersedia untuk praktik
+  - [~] Cache index FFMS2 & config Aegisub persisten antar restart/update — mount `/config/.aegisub` terbukti writable as uid 1000 (CHECK 6); persistensi antar restart = **Fase 5 poin 7**
+  - [x] PUID/PGID benar — file hasil save bukan root-owned — bukti: `smoke-test-fase3.md` CHECK 6 (owner `1000:1000`) + D-012
 
 ## Fase 4 — Packaging untuk ZimaOS
 - **Tujuan:** compose `x-casaos` siap Custom Install + CI publish image.
@@ -81,12 +81,12 @@
 - **Skill:** infrastructure, security-and-hardening, supply-chain-security, github-workflow.
 - **Definition of Done:** compose valid, image ter-build di CI dan ter-push ke GHCR saat tag.
 - **GATE:**
-  - [ ] `docker compose config` valid (bukti)
-  - [ ] Blok `x-casaos` lengkap (title, icon, tagline, description, category, port_map, volumes, env)
-  - [ ] Healthcheck + restart unless-stopped + resource limit + image tag pinned (tanpa :latest)
-  - [ ] Auth password via env aktif; non-root; hanya port web diekspos
-  - [ ] GitHub Actions build multi-arch & push GHCR saat tag (log CI)
-  - [ ] Dokumen kebutuhan reverse proxy / Cloudflare Tunnel / Tailscale (header + websocket)
+  - [x] `docker compose config` valid (bukti) — bukti: `docs/evidence/fase4/compose-validation.txt` (standalone compose v2.23.3 di NAS: `COMPOSE_VALID_v2.23.3`; CLI ZimaOS tidak punya plugin compose — image `docker/compose:latest` di Hub = v1 python, tidak dipakai)
+  - [x] Blok `x-casaos` lengkap (title, icon, tagline, description, category, port_map, volumes, env) — bukti: `docker-compose.yml` (icon = SVG asli Aegisub diekstrak dari image → `docker/aegisub.svg` via raw.githubusercontent)
+  - [x] Healthcheck + restart unless-stopped + resource limit + image tag pinned (tanpa :latest) — bukti: `docker-compose.yml` (healthcheck `/dev/tcp` TCP-level; `mem_limit 4g`, `cpus 4`; image `:3.5.1`)
+  - [x] Auth password via env aktif; non-root; hanya port web diekspos — bukti: env `CUSTOM_USER`/`PASSWORD` (D-013); PUID/PGID 1000 (D-012 + fase3 CHECK 6); satu port `32770:3000`
+  - [x] GitHub Actions build multi-arch & push GHCR saat tag (log CI) — bukti: `docs/evidence/fase4/ci-runs.txt` (run 46158175630 tag v3.5.1 SUCCESS 6m36s) + **pull test dari NAS**: `ghcr.io/reffbtc/aegisub-browser:3.5.1` 2.58 GB ter-download; amd64-only per D-002
+  - [x] Dokumen kebutuhan reverse proxy / Cloudflare Tunnel / Tailscale (header + websocket) — bukti: `docs/NETWORKING.md`
 
 ## Fase 5 — Verifikasi end-to-end
 - **Tujuan:** Buktikan 9 poin dengan Playwright/screenshot, tersimpan di `docs/evidence/`.

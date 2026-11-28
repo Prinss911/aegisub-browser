@@ -91,9 +91,11 @@ fi
 say ""
 say "## CHECK 5: jalur input CJK (fcitx5 + env GTK_IM_MODULE di proses aegisub)"
 say '```'
-bash scripts/nas.sh "docker exec $C sh -c 'pgrep -x fcitx5 | head -1; AP=\$(pgrep -x aegisub | head -1); tr \"\\0\" \"\\n\" < /proc/\$AP/environ | grep -E \"GTK_IM_MODULE|XMODIFIERS\"'" >> "$OUT" 2>&1
+bash scripts/nas.sh "docker exec -u 1000 $C sh -c 'pgrep -x fcitx5 | head -1; AP=\$(pgrep -x aegisub | head -1); tr \"\\0\" \"\\n\" < /proc/\$AP/environ | grep -E \"GTK_IM_MODULE|XMODIFIERS\"'" >> "$OUT" 2>&1
 say '```'
-IMENV=$(bash scripts/nas.sh "docker exec $C sh -c 'AP=\$(pgrep -x aegisub | head -1); tr \"\\0\" \"\\n\" < /proc/\$AP/environ | grep -c GTK_IM_MODULE=fcitx'" | tail -1)
+# /proc/<pid>/environ is only readable by the SAME uid (docker exec has no
+# CAP_SYS_PTRACE) — hence -u 1000, matching the remapped abc user.
+IMENV=$(bash scripts/nas.sh "docker exec -u 1000 $C sh -c 'AP=\$(pgrep -x aegisub | head -1); tr \"\\0\" \"\\n\" < /proc/\$AP/environ | grep -c GTK_IM_MODULE=fcitx'" | tail -1)
 if [ "$IMENV" = "1" ]; then
   mark PASS "IME wiring" "fcitx5 hidup + aegisub membawa GTK_IM_MODULE=fcitx"
 else

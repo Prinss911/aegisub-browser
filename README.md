@@ -1,0 +1,100 @@
+# Aegisub di Browser — untuk ZimaOS
+
+Aegisub 3.5.1 penuh (upstream resmi, tanpa fork) yang dijalankan di NAS dan dipakai
+**langsung dari browser** — terasa seperti app desktop: timing, typesetting, karaoke
+templater, Automation Lua, audio, video preview. Satu container, satu port, login
+sekali, langsung masuk.
+
+![Aegisub di browser](docs/evidence/fase2/aegisub-window.png)
+
+## Fitur
+
+- **Aegisub asli 3.5.1** — build resmi dari upstream TypesettingTools (commit di-pin), semua fitur inti aktif: FFMS2, libass, hunspell, fftw3, uchardet, Automation 4 (LuaJIT), fontconfig.
+- **Audio di browser** — backend PulseAudio di dalam container dialirkan KasmVNC ke tab browser.
+- **Input CJK** — tekan `Ctrl+Spasi` untuk ganti IME (Jepang/Mandarin/Korea via fcitx5 + mozc/pinyin/hangul). Font Noto CJK + emoji terpasang.
+- **Folder font kustom** — drop font `.ttf/.otf` ke folder `fonts` app, langsung dikenali (tanpa restart).
+- **File media dari NAS** — folder `/DATA/Media` mount di `/data/media`; buka video/audio dari dialog File → Open Video.
+- **Config persisten** — setting Aegisub + cache index FFMS2 tersimpan di `/DATA/AppData/aegisub-web/config`, aman saat container restart/update.
+- **Auto-restart** — kalau Aegisub crash, dia nyalain lagi sendiri dalam 2 detik.
+- **Bukan root** — file hasil save dimiliki `1000:1000` (PUID/PGID), normal dibaca lewat share Samba ZimaOS.
+
+## Install di ZimaOS (1 menit)
+
+1. Buka ZimaOS → **App Store** → ikon ⚙ / **Custom Install** (Install via Compose).
+2. Paste isi [docker-compose.yml](docker-compose.yml) dari repo ini.
+3. **PENTING**: ganti baris `- PASSWORD=changeme` jadi password kamu sendiri.
+4. (Opsional) ganti `- "32770:3000"` kalau port 32770 sudah dipakai app lain.
+5. Install → tunggu image ditarik → buka app dari dashboard ZimaOS.
+6. Login dengan `aegisub` + password yang tadi di-set → selamat subtitle-an!
+
+> Image di-publish otomatis ke `ghcr.io/reffbtc/aegisub-browser` oleh GitHub Actions
+> setiap tag rilis (tag = versi Aegisub, tidak ada `:latest` untuk install).
+
+## Env & volume
+
+| Env | Default | Arti |
+|---|---|---|
+| `CUSTOM_USER` | `aegisub` | username login |
+| `PASSWORD` | `changeme` | password login — **WAJIB diganti** |
+| `PUID` / `PGID` | `1000` / `1000` | kepemilikan file hasil save |
+| `TZ` | `Asia/Jakarta` | zona waktu |
+| `TITLE` | `Aegisub` | judul tab browser |
+
+| Volume container | Isi |
+|---|---|
+| `/config/.aegisub` → `/DATA/AppData/aegisub-web/config` | config Aegisub + autosave + index FFMS2 |
+| `/config/fonts` → `/DATA/AppData/aegisub-web/fonts` | font kustom kamu |
+| `/data/media` → `/DATA/Media` | library video/audio untuk disubtitle |
+
+## Shortcut yang bentrok di browser (dan solusinya)
+
+Browser "mencuri" beberapa kombinasi sebelum sampai ke Aegisub:
+
+| Shortcut | Kepunyaan siapa | Alternatif |
+|---|---|---|
+| `Ctrl+W` | tutup tab browser | pakai ikon ✕ di toolbar sesi KasmVNC untuk keluar; jangan tutup tab saat subtitle belum di-save |
+| `Ctrl+T` / `Ctrl+N` | tab/window baru browser | tidak dipakai Aegisub; aman |
+| `F11` | fullscreen browser | fullscreen kanvas pakai tombol fullscreen di panel sesi; fullscreen browser juga boleh (efeknya mirip) |
+| `F5` / `Ctrl+R` | reload halaman | hati-hati: reload = sesi baru (Aegisub tetap jalan di NAS, config aman) |
+| `Ctrl+Tab` | pindah tab | keluar fullscreen dulu, baru pindah tab |
+| `Alt+Tab` / `Win` | OS | pakai taskbar di dalam sesi (KasmVNC) |
+| `Ctrl+Space` | toggle IME (fcitx5) | ini justru fitur CJK — tekan untuk ganti bahasa input |
+
+Tips: kalau mau fokus ngetik panjang, aktifkan fullscreen browser (F11) supaya hampir
+semua shortcut browser tidak muncul, dan autosave Aegisub (`File → Save` rutin atau
+aktifkan autosave di Preferences → Backup).
+
+## Backup & update
+
+- **Backup**: copy folder `/DATA/AppData/aegisub-web/config` (config + autosave) dan
+  folder `fonts`. File `.ass` kamu ada di `/DATA/Media` — ikut backup media biasa.
+- **Update**: ganti tag image di compose (mis. `:3.6.0` saat rilis baru) → ZimaOS akan
+  restart dengan image baru; config & font tidak hilang (beda folder container, sama
+  folder host).
+
+## Akses dari luar rumah
+
+App hanya butuh **websocket + HTTP biasa** — kompatibel dengan cloudflared tunnel dan
+Tailscale yang sudah jalan di NAS ini. Panduan lengkap: [docs/NETWORKING.md](docs/NETWORKING.md).
+
+## Troubleshooting
+
+- **"Connection refused"** → container belum selesai boot (~20 detik) atau port bentrok; cek log container di UI ZimaOS.
+- **Audio tidak keluar** → pastikan volume tab browser tidak di-mute; cek `pactl info` di dalam container kalau mau rakus teknis.
+- **Font kustom tidak muncul** → taruh file di folder `fonts` app (bukan di dalam folder config), lalu buka ulang Aegisub.
+- **Lupa password** → edit compose di UI ZimaOS, ubah `PASSWORD`, save → app restart.
+- **Video lambat** → preview 1080p butuh CPU; kecilkan zoom preview atau gunakan file yang lebih ringan untuk timing.
+
+## Batasan (jujur)
+
+- Latensi input streaming GUI: kelas VNC (cukup nyaman untuk timing & editing, bukan gaming).
+- Aegisub punya banyak shortcut; beberapa shortcut yang bertabrakan dengan browser
+  diperlihatkan di tabel di atas — tidak semuanya bisa 100% samar.
+- Multi-user belum didesain: satu sesi per container; buka dua tab = dua klien melihat
+  sesi yang sama.
+
+## Lisensi
+
+Aegisub upstream per-file BSD-style; build GNU/Linux resmi GPLv2 karena menyertakan
+fftw3 (lihat `docs/DECISIONS.md` D-006). Packaging ini tidak memfork kode upstream —
+image di-build dari tag resmi `v3.5.1` (commit `088ca6c`) dengan Dockerfile di repo ini.

@@ -1,0 +1,12 @@
+## Compose validation (NAS, standalone compose v2.23.3 — CLI ZimaOS tidak punya plugin compose)
+```
+cd /DATA/Downloads/aegisub-build && ./compose config -q
+COMPOSE_VALID_v2.23.3
+warning: The AppID variable is not set (expected — injected by ZimaOS at install time)
+```
+
+## GHCR pull test (NAS)
+```
+docker pull ghcr.io/reffbtc/aegisub-browser:3.5.1 -> Status: Downloaded newer image
+ghcr.io/reffbtc/aegisub-browser:3.5.1 2.58GB
+```
