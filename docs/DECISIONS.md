@@ -138,3 +138,12 @@
 - **Bukti:** build ulang NAS 2026-11-28 malam me-resolve tag `ubuntunoble` ke digest baru (`c6d902c2…`) — berbeda dari yang ter-resolve saat CI pagi; delta terukur: `xdotool` hilang dari base (`dpkg -l` kosong vs `ii xdotool 1:3.20160805.1-5build1` di image CI), paket produk identik (fcitx5/mozc = 20 paket, versi sama; lihat `docs/evidence/fase5/poin9-rebuilt-image-verify.md`). Tag baseimage linuxserver di-rebuild rutin oleh upstream, jadi "build ulang besok" ≠ "build hari ini" tanpa pin.
 - **Alasan:** reproducibility (CI ≡ build lokal) + supply-chain: perubahan base harus lewat review, bukan side-effect pull.
 - **Risiko:** base tidak menerima security fix otomatis — mitigasi: bump digest sengaja saat ada advisory atau kebutuhan fitur; delta diuji ulang smoke test tiap bump.
+
+## D-016 — Install aktif operator: TANPA login (basic-auth dimatikan)
+- **Tanggal:** 2026-11-29
+- **Status:** DECIDED (permintaan eksplisit operator)
+- **Keputusan:** App yang ter-install di NAS (`aegisub-web`, port 32770, via `casaos-cli app-management install`) berjalan **tanpa CUSTOM_USER/PASSWORD** — basic-auth layer KasmVNC hanya aktif bila kedua env diset; tanpa env, nginx tidak membuat htpasswd dan sesi terbuka langsung. Compose repo TETAP membawa `CUSTOM_USER=aegisub` + `PASSWORD=changeme` (D-013) sebagai default aman-untuk-umum; varian tanpa login dibuat saat install (hapus dua baris env).
+- **Opsi:** (a) default D-013 dengan auth; (b) tanpa auth (DIPILIH — permintaan operator); (c) auth di layer reverse proxy/tunnel — tidak dibutuhkan sekarang.
+- **Bukti:** container uji tanpa env auth → `curl` **200** langsung + `no_htpasswd` (tidak ada file auth; grep nginx tanpa directive auth); install via casaos-cli dry-run lalu install → `aegisub-web` running; buka `http://192.168.7.10:32770/` dari browser → Aegisub langsung tampil tanpa prompt login (`docs/evidence/fase6-install-noauth.png`).
+- **Alasan:** operator minta akses tanpa hambatan login untuk penggunaan pribadi di LAN; auth layer app hanya menghalangi, keamanan nyata berada di boundary jaringan (tunnel/Tailscale punya auth sendiri).
+- **Risiko:** **siapa pun di LAN bisa membuka sesi** — dan container memount `/DATA/Media` read-write + config writable, jadi pengguna LAN mana pun bisa mengubah file. Mitigasi terdokumentasi di README: jangan port-forward app ini ke internet; untuk akses luar rumah pakai tunnel/Tailscale (authnya masing-masing). Bila suatu saat dibutuhkan, aktifkan kembali dengan menambah dua env di compose (D-013).

@@ -31,6 +31,20 @@ sekali, langsung masuk.
 > setiap tag rilis (tag = versi Aegisub + suffix revisi packaging seperti `-r2`,
 > tidak ada `:latest` untuk install; Aegisub upstream tetap pin v3.5.1).
 
+## Install tanpa login (varian LAN pribadi)
+
+Default compose di atas pakai login (`CUSTOM_USER`/`PASSWORD`, D-013). Kalau mau
+langsung masuk tanpa prompt username/password (mis. hanya dipakai sendiri di LAN
+rumah): **hapus dua baris env `CUSTOM_USER` dan `PASSWORD`** dari compose sebelum
+install — basic-auth KasmVNC otomatis mati (terverifikasi: HTTP 200 langsung,
+tanpa htpasswd).
+
+> ⚠️ Sesi jadi terbuka untuk siapa pun di jaringan — dan app punya akses tulis ke
+> `/DATA/Media`. Jangan port-forward app ini ke internet; untuk akses dari luar
+> rumah pakai Cloudflare Tunnel/Tailscale yang punya auth di layer-nya sendiri
+> ([docs/NETWORKING.md](docs/NETWORKING.md)). Mau login lagi? Tambahkan saja
+> kembali dua baris env tersebut (lihat `docs/DECISIONS.md` D-016).
+
 ## Env & volume
 
 | Env | Default | Arti |
