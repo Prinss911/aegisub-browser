@@ -28,7 +28,8 @@ sekali, langsung masuk.
 6. Login dengan `aegisub` + password yang tadi di-set → selamat subtitle-an!
 
 > Image di-publish otomatis ke `ghcr.io/reffbtc/aegisub-browser` oleh GitHub Actions
-> setiap tag rilis (tag = versi Aegisub, tidak ada `:latest` untuk install).
+> setiap tag rilis (tag = versi Aegisub + suffix revisi packaging seperti `-r2`,
+> tidak ada `:latest` untuk install; Aegisub upstream tetap pin v3.5.1).
 
 ## Env & volume
 

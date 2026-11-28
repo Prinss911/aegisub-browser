@@ -10,3 +10,10 @@ warning: The AppID variable is not set (expected — injected by ZimaOS at insta
 docker pull ghcr.io/reffbtc/aegisub-browser:3.5.1 -> Status: Downloaded newer image
 ghcr.io/reffbtc/aegisub-browser:3.5.1 2.58GB
 ```
+
+## Re-validasi 2026-11-29 (image tag → 3.5.1-r2, revisi packaging D-014)
+```
+cd /DATA/Downloads/aegisub-build && ./compose config -q
+COMPOSE_VALID_v2.23.3_3.5.1-r2
+(sama warning AppID expected)
+```

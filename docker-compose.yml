@@ -3,10 +3,13 @@
 #
 # Image is published by GitHub Actions on tag push (see .github/workflows/build-image.yml).
 # Pin note (ZimaOS requirement): the image tag is the Aegisub version, never :latest.
+# A "-r" suffix (e.g. 3.5.1-r2) marks a packaging revision of the same upstream
+# version (Aegisub itself stays pinned to v3.5.1, D-001) — bump it when the
+# image gains fixes (e.g. -r2 ships the D-014 IME fix).
 name: aegisub-web
 services:
   aegisub-web:
-    image: ghcr.io/reffbtc/aegisub-browser:3.5.1
+    image: ghcr.io/reffbtc/aegisub-browser:3.5.1-r2
     container_name: aegisub-web
     restart: unless-stopped
     # Auth (D-008): the app self-auths via the KasmVNC NGINX layer.
