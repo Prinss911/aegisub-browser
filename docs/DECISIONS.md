@@ -120,3 +120,21 @@
 - **Bukti:** recon §9 (format env ZimaOS: hanya `$AppID/$PUID/$PGID/$TZ` yang diinterpolasi); D-008 (app self-auth via env layer KasmVNC).
 - **Alasan:** satu-satunya cara compose langsung jalan saat Custom Install sambil tetap memaksa perubahan manual terdokumentasi; NAS biasanya tak ter-expose publik (cloudflared/tailscale = akses private), tapi tetap tidak ada password kosong.
 - **Risiko:** user yang skip README terexpose password default di LAN — mitigasi: catatan di README + healthcheck tidak menyembunyikan masalah ini; password mudah diganti lewat edit compose di UI ZimaOS.
+
+## D-014 — IME CJK: session D-Bus + seed profile fcitx5 di supervisor
+- **Tanggal:** 2026-11-28
+- **Status:** DECIDED
+- **Keputusan:** `docker/aegisub-supervised` (baked di image) melakukan dua hal sebelum `fcitx5 -d`: (1) membuat **session D-Bus** sendiri via `dbus-launch` + `export DBUS_SESSION_BUS_ADDRESS`; (2) **men-seed `/config/.config/fcitx5/profile`** (keyboard-us + mozc + pinyin + hangul) **bila file belum mengandung mozc**. Ini menutup dua bug image yang menyebabkan input CJK mustahil meski fcitx5 + fcitx5-mozc + GTK IM module sudah terpasang.
+- **Opsi:** (a) seed profile sekali via `docker exec` dari luar container (DIPILIH dulu untuk debugging, GAGAL sebagai fix durable); (b) seed di supervisor sebelum fcitx5 start (DIPILIH final); (c) copy /defaults mekanisme baseimage (butuh init path tambahan, tidak perlu).
+- **Bukti:** (a) terukur gagal: profile ditulis saat fcitx5 masih hidup → saat `docker restart`, fcitx5 lama menyimpan profile in-memory-nya (keyboard-us saja) dan menimpa seed — grep mozc kosong setelah restart, boot log tanpa `Loaded addon mozc`, `fcitx5-remote` tetap 1. Setelah opsi (b): boot log `Loaded addon mozc`, `fcitx5-remote` 1→2 setelah Ctrl+Space, ketik `konnitiha` → preedit こんにちは + window kandidat mozc → commit → line こんにちは di grid Aegisub (`docs/evidence/fase5/poin9-cjk-preedit.png`, `poin9-cjk-typing.png`, `poin9-metrics.md`). Bug D-Bus: tanpa `dbus-launch`, GTK IM module tak punya bus → kunci jatuh tembus, `fcitx5-remote` "Failed to create dbus connection" (log di sesi Fase 5); dengan fix, addon dbus/dbusfrontend/xim load bersih di boot log.
+- **Alasan:** supervisor adalah satu-satunya titik eksekusi yang berjalan **sebelum** fcitx5 di setiap boot container — seed di sana idempotent dan kebal urutan shutdown fcitx5; guard `grep -q mozc` menjaga customisasi user tidak tertimpa.
+- **Risiko:** user yang menghapus mozc dari profile akan di-seed ulang hanya bila mozc hilang total (guard membandingkan keberadaan string mozc, bukan struktur file); bila fcitx5 menyimpan profile di lokasi lain di versi baseimage mendatang, seed jadi no-op — terlihat langsung di `fcitx5-remote` toggle.
+
+## D-015 — Baseimage runtime di-pin per digest
+- **Tanggal:** 2026-11-29
+- **Status:** DECIDED
+- **Keputusan:** `ARG RUNTIME_IMAGE` di `docker/Dockerfile` berubah dari tag murni (`…:ubuntunoble`) menjadi **tag + digest** (`…:ubuntunoble@sha256:c6d902c2…`). Bump digest ke depan dilakukan sengaja dan terdokumentasi.
+- **Opsi:** (a) tag murni (DIPILIH dulu, terbukti berbahaya); (b) pin digest (DIPILIH); (c) pin + Dependabot/renovate otomatis — overkill untuk proyek ini.
+- **Bukti:** build ulang NAS 2026-11-28 malam me-resolve tag `ubuntunoble` ke digest baru (`c6d902c2…`) — berbeda dari yang ter-resolve saat CI pagi; delta terukur: `xdotool` hilang dari base (`dpkg -l` kosong vs `ii xdotool 1:3.20160805.1-5build1` di image CI), paket produk identik (fcitx5/mozc = 20 paket, versi sama; lihat `docs/evidence/fase5/poin9-rebuilt-image-verify.md`). Tag baseimage linuxserver di-rebuild rutin oleh upstream, jadi "build ulang besok" ≠ "build hari ini" tanpa pin.
+- **Alasan:** reproducibility (CI ≡ build lokal) + supply-chain: perubahan base harus lewat review, bukan side-effect pull.
+- **Risiko:** base tidak menerima security fix otomatis — mitigasi: bump digest sengaja saat ada advisory atau kebutuhan fitur; delta diuji ulang smoke test tiap bump.

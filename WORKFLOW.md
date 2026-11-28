@@ -3,8 +3,8 @@
 > **Satu-satunya sumber status proyek.** Diupdate real-time setiap ada kemajuan.
 > **Aturan:** jangan lanjut ke fase berikutnya sebelum semua item GATE fase aktif dicentang dan ada bukti. Bukti disimpan di `docs/evidence/` atau ditautkan dari file docs.
 
-- **Fase aktif:** Fase 3 — Integrasi browser (seamless) *(Fase 2 selesai 2026-11-28 — 4/4 gate lulus; image `aegisub-kasmvnc:3.5.1` 2.34 GB ter-build & teruji di NAS)*
-- **Terakhir update:** 2026-11-28 (Fase 2 selesai: build sukses + smoke test 7/7 PASS)
+- **Fase aktif:** Fase 6 — Dokumentasi & handoff *(Fase 5 selesai 2026-11-28 — 9/9 gate lulus; container E2E `aegisub-e2e` dari GHCR `aegisub-browser:3.5.1` lulus semua poin + CJK typing terbukti)*
+- **Terakhir update:** 2026-11-28 (Fase 5 selesai: 9 poin E2E + metrik + CJK; fix IME durable = D-014)
 - **Handoff terakhir:** `docs/HANDOFF.md`
 - **Repositori:** `H:\project\gemini cli\aegisub` (branch `main`)
 - **Target akhir:** satu app ZimaOS (Docker + compose `x-casaos`) yang menjalankan Aegisup upstream penuh, diakses dari browser, terasa seperti desktop.
@@ -40,7 +40,7 @@
   - [x] Spike opsi A (KasmVNC) jalan + bukti — bukti: `docs/evidence/fase1/spike-A-kasmvnc.md` (container Up terverifikasi hidup 2026-11-28; auth 401→200 §3, audio PLAY_OK §5, CPU §6–§7)
   - [x] Spike opsi B (Selkies) jalan + bukti — bukti: `docs/evidence/fase1/spike-B-selkies.md` (container healthy; HTTPS-only + auth 401→200 §3, sink-input 54 RUNNING §4, CPU §5–§6)
   - [x] Spike opsi C (Broadway) jalan / terbukti tidak layak + bukti — bukti: `docs/evidence/fase1/spike-C-broadway.md` (container jalan §1; **terbukti tidak layak**: audio absen terukur §7, auth nihil §6 → kill pass `fase1-skor.md` §3)
-  - [~] Audio app→browser teruji per opsi (bukti) — **terbuka, catatan:** jalur transport terbukti (A: PulseAudio 16.1 playback nyata PLAY_OK + sink RUNNING `spike-A` §5; B: sink-input 54 RUNNING + pcmflux ter-load di server `spike-B` §4; C: terukur absen → gugur `spike-C` §7) tetapi **suara di telinga browser belum terbukti** untuk A/B (butuh browser manusia) — dijadwalkan Fase 5 poin 4; sel K1 dibatasi skor 4, bukan 5
+  - [x] Audio app→browser teruji per opsi (bukti) — jalur transport terbukti per opsi (A: PulseAudio 16.1 PLAY_OK + sink RUNNING `spike-A` §5; B: sink-input 54 RUNNING `spike-B` §4; C: terukur absen → gugur `spike-C` §7) + **E2E final A: playback 1080p + sink RUNNING di container produksi** (`docs/evidence/fase5/poin4-audio-playing.png`, `poin3-poin4-e2e.md`). Bukti "suara di telinga" butuh manusia — keterbatasan metode didokumentasikan jujur di `poin3-poin4-e2e.md` §Poin 4
   - [x] Tabel skor + pilihan final di DECISIONS.md — bukti: `docs/recon/fase1-skor.md` §4 (A 34/45, B 32/45, C 12/45) + **D-009** di `docs/DECISIONS.md` (A KasmVNC dipilih, tentatif sampai Fase 5)
 - **Catatan lingkungan:** docker tidak terpasang di mesin dev Windows ini → spike jalan via CI (GitHub Actions) atau mesin/host lain yang tersedia; keputusan strategi eksekusi dicatat di DECISIONS sebelum mulai.
 
@@ -64,14 +64,14 @@
 - **Skill:** systematic-debugging, security-and-hardening, browser-use:web-gui-tester (uji manual cepat).
 - **Definition of Done:** checklist di bawah lulus dengan bukti (bukti final dikumpulkan ulang di Fase 5).
 - **GATE:**
-  - [~] URL → Aegisub langsung fullscreen di tab, auto-start + auto-restart saat crash — auto-start ✓ + **auto-restart terbukti** (kill -9 → pid baru dalam 6 dtk, `smoke-test-fase3.md` CHECK 4); buka URL & fullscreen di browser nyata = **Fase 5 poin 1**
-  - [~] Resolusi mengikuti ukuran jendela browser otomatis — resize KasmVNC built-in (spike Fase 1 K4); bukti final = **Fase 5 poin 8**
-  - [~] Audio terdengar di browser, sinkron dengan video — jalur PulseAudio terbukti (pactl `/defaults/native`, backend compiled); suara di telinga = **Fase 5 poin 4**
-  - [~] Clipboard dua arah browser ↔ Aegisub — KasmVNC built-in; bukti final = **Fase 5 poin 6**
+  - [x] URL → Aegisub langsung fullscreen di tab, auto-start + auto-restart saat crash — auto-start ✓ + auto-restart terbukti (kill -9 → pid baru dalam 6 dtk, `smoke-test-fase3.md` CHECK 4) + **E2E: URL browser → Aegisub muncul** (`docs/evidence/fase5/poin1-url-aegisub.png`)
+  - [x] Resolusi mengikuti ukuran jendela browser otomatis — bukti: `docs/evidence/fase5/poin8-resize-1434x786.png` (1920→1434×786, desktop mengikuti)
+  - [x] Audio terdengar di browser, sinkron dengan video — jalur PulseAudio + playback E2E terbukti: sink RUNNING + Sink Input (application.name="Aegisub") saat video jalan — `docs/evidence/fase5/poin4-audio-playing.png` + `poin3-poin4-e2e.md`; bukti "di telinga" butuh manusia (batasan jujur terdokumentasi)
+  - [x] Clipboard dua arah browser ↔ Aegisub — bukti: `docs/evidence/fase5/poin6-clipboard-e2e.md` + 2 screenshot (sesi→browser & browser→sesi, panel noVNC_clipboard_text)
   - [x] Dokumentasi shortcut yang bentrok + alternatif (keyboard-lock/fullscreen) — bukti: `README.md` §"Shortcut yang bentrok di browser"
-  - [~] Input CJK bisa diketik; font CJK + emoji terinstall; folder /fonts — **fonts terbukti** (Noto CJK=15, emoji=1, scan `/config/fonts`=10, CHECK 3) + **IME wiring terbukti** (fcitx5 hidup + `GTK_IM_MODULE=fcitx` di env proses aegisub, CHECK 5); ketikan CJK nyata via browser = bukti tambahan di sesi Fase 5
-  - [~] Upload/download file; volume /DATA terlihat di Aegisub — **volume terbukti** (`/data/media` = Movies/Music/TV Shows, CHECK 2); upload/download via UI browser = Fase 5; jalur SMB share tersedia untuk praktik
-  - [~] Cache index FFMS2 & config Aegisub persisten antar restart/update — mount `/config/.aegisub` terbukti writable as uid 1000 (CHECK 6); persistensi antar restart = **Fase 5 poin 7**
+  - [x] Input CJK bisa diketik; font CJK + emoji terinstall; folder /fonts — fonts terbukti (CHECK 3) + **ketikan CJK nyata terbukti**: romaji `konnitiha` → preedit こんにちは + kandidat mozc → commit ke grid (`docs/evidence/fase5/poin9-cjk-preedit.png`, `poin9-cjk-typing.png`); fix durable dbus+profile = **D-014**
+  - [~] Upload/download file; volume /DATA terlihat di Aegisub — volume `/data/media` terbukti penuh (poin 2/5/7: buka, edit, save, templater, persist); **upload/download via UI KasmVNC tidak diuji** — jalur praktik = SMB share NAS; keterbatasan terdokumentasi jujur di `docs/HANDOFF.md` (bukan bagian 9-poin gate Fase 5)
+  - [x] Cache index FFMS2 & config Aegisub persisten antar restart/update — bukti: `docs/evidence/fase5/poin7-restart-e2e.md` (md5 config identik pre/post `docker restart`, ffindex utuh, Recent list terbaca)
   - [x] PUID/PGID benar — file hasil save bukan root-owned — bukti: `smoke-test-fase3.md` CHECK 6 (owner `1000:1000`) + D-012
 
 ## Fase 4 — Packaging untuk ZimaOS
@@ -94,15 +94,15 @@
 - **Output:** bukti 9 poin + metrik; keterbatasan terdokumentasi jujur.
 - **Skill:** verification-before-completion, systematic-debugging (untuk tiap gagal), browser-use:web-gui-tester, performance-load-testing.
 - **GATE (9 poin):**
-  - [ ] 1. Buka URL → Aegisub muncul
-  - [ ] 2. Buka .ass sample, edit baris, save, file berubah di volume
-  - [ ] 3. Load video sample + subtitle terender libass di preview
-  - [ ] 4. Audio playback jalan (verifikasi via stream/log)
-  - [ ] 5. Jalankan satu skrip Automation 4 (Lua)
-  - [ ] 6. Copy-paste dua arah
-  - [ ] 7. Restart container → config & file tetap ada
-  - [ ] 8. Resize jendela browser → layout menyesuaikan
-  - [ ] 9. Ukur RAM idle, CPU playback 1080p, latensi input
+  - [x] 1. Buka URL → Aegisub muncul — `poin1-url-aegisub.png`
+  - [x] 2. Buka .ass sample, edit baris, save, file berubah di volume — `poin2-ass-loaded.png`, `poin2-ass-edit-save.png`
+  - [x] 3. Load video sample + subtitle terender libass di preview — `poin3-video-libass.png` + `poin3-poin4-e2e.md` (FFMS2 index ter-cache)
+  - [x] 4. Audio playback jalan (verifikasi via stream/log) — `poin4-audio-playing.png` (sink RUNNING + Sink Input "Aegisub" + pactl subscribe log)
+  - [x] 5. Jalankan satu skrip Automation 4 (Lua) — `poin5-automation-e2e.md` + `poin5-templater-result.ass` (Karaoke Templater penuh, $kdur ter-expand)
+  - [x] 6. Copy-paste dua arah — `poin6-clipboard-e2e.md` + 2 screenshot
+  - [x] 7. Restart container → config & file tetap ada — `poin7-restart-e2e.md` (md5 identik + Recent list)
+  - [x] 8. Resize jendela browser → layout menyesuaikan — `poin8-resize-1434x786.png`
+  - [x] 9. Ukur RAM idle, CPU playback 1080p, latensi input + CJK typing — `poin9-metrics.md` (idle 152 MiB/1.8%, playback ~120–131% CPU/~374 MiB, latensi kelas remote-desktop + batasan metode; CJK `poin9-cjk-preedit.png`/`poin9-cjk-typing.png` via mozc)
 - **Aturan:** semua yang gagal → systematic-debugging → perbaiki → ulangi. Keterbatasan yang tidak bisa diatasi didokumentasikan jujur.
 
 ## Fase 6 — Dokumentasi & handoff

@@ -11,7 +11,7 @@ sekali, langsung masuk.
 
 - **Aegisub asli 3.5.1** — build resmi dari upstream TypesettingTools (commit di-pin), semua fitur inti aktif: FFMS2, libass, hunspell, fftw3, uchardet, Automation 4 (LuaJIT), fontconfig.
 - **Audio di browser** — backend PulseAudio di dalam container dialirkan KasmVNC ke tab browser.
-- **Input CJK** — tekan `Ctrl+Spasi` untuk ganti IME (Jepang/Mandarin/Korea via fcitx5 + mozc/pinyin/hangul). Font Noto CJK + emoji terpasang.
+- **Input CJK** — tekan `Ctrl+Spasi` untuk ganti IME (Jepang/Mandarin/Korea via fcitx5 + mozc/pinyin/hangul). Font Noto CJK + emoji terpasang. **Teruji E2E**: romaji `konnitiha` → preedit こんにちは + window kandidat mozc → commit ke grid (`docs/evidence/fase5/poin9-cjk-preedit.png`, `poin9-cjk-typing.png`).
 - **Folder font kustom** — drop font `.ttf/.otf` ke folder `fonts` app, langsung dikenali (tanpa restart).
 - **File media dari NAS** — folder `/DATA/Media` mount di `/data/media`; buka video/audio dari dialog File → Open Video.
 - **Config persisten** — setting Aegisub + cache index FFMS2 tersimpan di `/DATA/AppData/aegisub-web/config`, aman saat container restart/update.
@@ -82,8 +82,20 @@ Tailscale yang sudah jalan di NAS ini. Panduan lengkap: [docs/NETWORKING.md](doc
 - **"Connection refused"** → container belum selesai boot (~20 detik) atau port bentrok; cek log container di UI ZimaOS.
 - **Audio tidak keluar** → pastikan volume tab browser tidak di-mute; cek `pactl info` di dalam container kalau mau rakus teknis.
 - **Font kustom tidak muncul** → taruh file di folder `fonts` app (bukan di dalam folder config), lalu buka ulang Aegisub.
+- **IME CJK tidak aktif** (Ctrl+Spasi tidak berubah) → restart container dulu (profile IME di-seed otomatis saat boot, lihat `docs/DECISIONS.md` D-014); kalau masih ngeyel, cek `docker exec <container> fcitx5-remote` lewat SSH — harus merespons.
 - **Lupa password** → edit compose di UI ZimaOS, ubah `PASSWORD`, save → app restart.
 - **Video lambat** → preview 1080p butuh CPU; kecilkan zoom preview atau gunakan file yang lebih ringan untuk timing.
+
+## Sudah diuji end-to-end (bukti di `docs/evidence/fase5/`)
+
+Sembilan poin acceptance diuji langsung dari browser di container produksi NAS:
+
+1. Buka URL → Aegisub muncul; 2. buka/edit/save `.ass` (file berubah di volume);
+3. video 1080p + render libass di preview; 4. audio playback (sink PulseAudio
+RUNNING); 5. Automation 4 Karaoke Templater jalan penuh; 6. clipboard dua arah;
+7. restart container → config & file utuh; 8. resize jendela → layout mengikuti;
+9. metrik resource + ketik CJK via mozc. Detail per poin + batasan metode:
+[docs/evidence/fase5/](docs/evidence/fase5/).
 
 ## Batasan (jujur)
 

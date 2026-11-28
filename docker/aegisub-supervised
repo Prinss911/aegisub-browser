@@ -1,8 +1,55 @@
 #!/bin/sh
 # Supervised Aegisub launcher for the KasmVNC session.
-# Starts the fcitx5 IME daemon (CJK typing gate), then restarts Aegisub
-# whenever it exits, so a crash never leaves a blank desktop.
-fcitx5 -d 2>/dev/null
+# dbus-launch provides the session bus fcitx5 and the GTK fcitx IM module
+# need; without it the IME never activates (unknown bus -> keys fall through).
+eval "$(dbus-launch 2>/dev/null)"
+export DBUS_SESSION_BUS_ADDRESS
+
+# fcitx5 ships with a profile containing keyboard-us only, so Ctrl+Space has
+# nothing to toggle to and CJK input is impossible. Seed a profile with
+# mozc/pinyin/hangul unless the user already configured one. This runs at
+# every container start, before fcitx5 reads (and later rewrites) the file.
+if ! grep -q mozc /config/.config/fcitx5/profile 2>/dev/null; then
+  mkdir -p /config/.config/fcitx5
+  cat > /config/.config/fcitx5/profile <<'EOF'
+[Groups/0]
+# Group Name
+Name=Default
+# Layout
+Default Layout=us
+# Default Input Method
+DefaultIM=mozc
+
+[Groups/0/Items/0]
+# Name
+Name=keyboard-us
+# Layout
+Layout=
+
+[Groups/0/Items/1]
+# Name
+Name=mozc
+# Layout
+Layout=
+
+[Groups/0/Items/2]
+# Name
+Name=pinyin
+# Layout
+Layout=
+
+[Groups/0/Items/3]
+# Name
+Name=hangul
+# Layout
+Layout=
+
+[GroupOrder]
+0=Default
+EOF
+fi
+
+fcitx5 -d 2>/tmp/fcitx5-boot.log
 while true; do
   aegisub
   sleep 2

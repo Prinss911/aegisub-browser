@@ -7,7 +7,10 @@
 # matches upstream CI (Ubuntu 24.04) verbatim, incl. wxWidgets 3.2.4 >= the project's
 # default minimum 3.2.2, so no wx version tweak is needed. Bookworm would ship 3.2.1.
 
-ARG RUNTIME_IMAGE=ghcr.io/linuxserver/baseimage-kasmvnc:ubuntunoble
+# Digest-pinned: linuxserver rebuilds this tag frequently and the moving tag
+# silently changed the base between our CI build and a local rebuild (xdotool
+# dropped). Pinning makes CI and local builds identical; bump it deliberately.
+ARG RUNTIME_IMAGE=ghcr.io/linuxserver/baseimage-kasmvnc:ubuntunoble@sha256:c6d902c207d6e4a66ca41ce36dda549cd58a5bc8d353468b24b0cf780eb528c8
 
 # ---------------------------------------------------------------- build stage
 FROM ubuntu:noble AS build
