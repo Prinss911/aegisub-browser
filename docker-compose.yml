@@ -26,8 +26,12 @@ services:
       - /DATA/AppData/$AppID/config:/config/.aegisub
       # User-installed fonts; fontconfig scans this dir (Dockerfile /etc/fonts/local.conf)
       - /DATA/AppData/$AppID/fonts:/config/fonts
-      # Media library (video/audio to subtitle); save .ass next to your videos
-      - /DATA/Media:/data/media
+      # Full NAS storage, zero per-folder setup: unified ZimaOS share (/DATA:
+      # Media, Downloads, Documents, Gallery, ...) plus extra drives ZimaOS
+      # mounts under /media (SSD-Storage, HDD-Storage*). Aegisub sees them at
+      # /data and /media in its file dialogs; save .ass next to your videos.
+      - /DATA:/data
+      - /media:/media
     ports:
       - "32770:3000"
     # TCP-level health: any HTTP answer (incl. 401 from the auth layer) means alive.

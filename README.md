@@ -13,7 +13,7 @@ sekali, langsung masuk.
 - **Audio di browser** — backend PulseAudio di dalam container dialirkan KasmVNC ke tab browser.
 - **Input CJK** — tekan `Ctrl+Spasi` untuk ganti IME (Jepang/Mandarin/Korea via fcitx5 + mozc/pinyin/hangul). Font Noto CJK + emoji terpasang. **Teruji E2E**: romaji `konnitiha` → preedit こんにちは + window kandidat mozc → commit ke grid (`docs/evidence/fase5/poin9-cjk-preedit.png`, `poin9-cjk-typing.png`).
 - **Folder font kustom** — drop font `.ttf/.otf` ke folder `fonts` app, langsung dikenali (tanpa restart).
-- **File media dari NAS** — folder `/DATA/Media` mount di `/data/media`; buka video/audio dari dialog File → Open Video.
+- **Semua storage NAS langsung terbaca** — `/DATA` (share unified: Media, Downloads, Documents, Gallery, ...) mount di `/data`, dan drive tambahan (SSD-Storage, HDD-Storage*) mount di `/media`. Buka video/audio/subtitle dari mana pun lewat dialog File, tanpa setting tambahan.
 - **Config persisten** — setting Aegisub + cache index FFMS2 tersimpan di `/DATA/AppData/aegisub-web/config`, aman saat container restart/update.
 - **Auto-restart** — kalau Aegisub crash, dia nyalain lagi sendiri dalam 2 detik.
 - **Bukan root** — file hasil save dimiliki `1000:1000` (PUID/PGID), normal dibaca lewat share Samba ZimaOS.
@@ -59,7 +59,8 @@ tanpa htpasswd).
 |---|---|
 | `/config/.aegisub` → `/DATA/AppData/aegisub-web/config` | config Aegisub + autosave + index FFMS2 |
 | `/config/fonts` → `/DATA/AppData/aegisub-web/fonts` | font kustom kamu |
-| `/data/media` → `/DATA/Media` | library video/audio untuk disubtitle |
+| `/data` → `/DATA` | seluruh storage share ZimaOS (Media, Downloads, Documents, Gallery, ...) |
+| `/media` → `/media` | drive tambahan NAS (SSD-Storage, HDD-Storage, HDD-Storage1) |
 
 ## Shortcut yang bentrok di browser (dan solusinya)
 

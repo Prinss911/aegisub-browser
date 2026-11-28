@@ -4,7 +4,7 @@
 > **Aturan:** jangan lanjut ke fase berikutnya sebelum semua item GATE fase aktif dicentang dan ada bukti. Bukti disimpan di `docs/evidence/` atau ditautkan dari file docs.
 
 - **Fase aktif:** SELESAI — semua fase lulus *(Fase 5 selesai 2026-11-28, 9/9 gate; Fase 6 selesai 2026-11-29 — release `v3.5.1-r2` ter-publish di GHCR, container E2E jalan dari image ter-publish)*
-- **Terakhir update:** 2026-11-29 (release 3.5.1-r2 ter-publish + **install aktif di NAS: app `aegisub-web` port 32770 via `casaos-cli`, TANPA login per permintaan operator = D-016**, bukti `docs/evidence/fase6-install-noauth.png`; container uji e2e/noauth dihapus)
+- **Terakhir update:** 2026-11-29 (release 3.5.1-r2 ter-publish + **install aktif di NAS: app `aegisub-web` port 32770 via `casaos-cli`, TANPA login = D-016** + **mount penuh semua storage `/DATA`→`/data` + `/media` = D-017**, bukti `docs/evidence/fase6-install-noauth.png` + `fase6-storage-all.png`; container uji dihapus)
 - **Handoff terakhir:** `docs/HANDOFF.md`
 - **Repositori:** `H:\project\gemini cli\aegisub` (branch `main`)
 - **Target akhir:** satu app ZimaOS (Docker + compose `x-casaos`) yang menjalankan Aegisup upstream penuh, diakses dari browser, terasa seperti desktop.

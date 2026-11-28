@@ -16,9 +16,9 @@
 - **Fix image terakhir**: **D-014** — supervisor kini membuat session D-Bus (`dbus-launch` + export) dan men-seed profile fcitx5 (mozc/pinyin/hangul) sebelum fcitx5 start; versi lama image punya 2 bug IME (tanpa bus → kunci jatuh tembus; profile hanya keyboard-us → Ctrl+Space tanpa target). **Ter-publish sebagai release `v3.5.1-r2`** (CI run 46168560793 SUCCESS, `ghcr.io/reffbtc/aegisub-browser:3.5.1-r2`, compose install mengarah ke sini); verifikasi first-boot + CJK pada image rebuild & image ter-publish: `docs/evidence/fase5/poin9-rebuilt-image-verify.md` + `poin9-e2e-r2-live.png`.
 - **Baseimage pin (D-015)**: tag ubuntunoble berubah diam-diam antar build (xdotool hilang di digest baru; paket produk identik) → `ARG RUNTIME_IMAGE` kini di-pin per digest `sha256:c6d902c2…`; bump digest = keputusan sengaja terdokumentasi.
 
-## Keputusan (D-001…D-014, detail di `docs/DECISIONS.md`)
+## Keputusan (D-001…D-017, detail di `docs/DECISIONS.md`)
 
-Pin v3.5.1 (D-001) · amd64-first (D-002) · PulseAudio (D-003) · LuaJIT bundled (D-004) · X11+streaming (D-005) · GPLv2 fftw3 (D-006) · build host = NAS (D-007) · app self-auth 1 port (D-008) · **KasmVNC (D-009)** · **baseimage ubuntunoble (D-010)** · BuildKit daemon container (D-011) · PUID/PGID 1000 (D-012) · password default + wajib ganti (D-013) · **IME: session D-Bus + seed profile fcitx5 di supervisor (D-014)**.
+Pin v3.5.1 (D-001) · amd64-first (D-002) · PulseAudio (D-003) · LuaJIT bundled (D-004) · X11+streaming (D-005) · GPLv2 fftw3 (D-006) · build host = NAS (D-007) · app self-auth 1 port (D-008) · **KasmVNC (D-009)** · **baseimage ubuntunoble (D-010)** · BuildKit daemon container (D-011) · PUID/PGID 1000 (D-012) · password default + wajib ganti (D-013) · **IME: session D-Bus + seed profile fcitx5 di supervisor (D-014)** · **baseimage pin digest (D-015)** · **install aktif operator TANPA login (D-016, app `aegisub-web` port 32770 via casaos-cli)** · **mount penuh semua storage `/DATA`→`/data` + `/media` (D-017)**.
 
 ## Blokir / risiko sisa (jujur)
 
