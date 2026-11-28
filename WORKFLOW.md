@@ -4,7 +4,7 @@
 > **Aturan:** jangan lanjut ke fase berikutnya sebelum semua item GATE fase aktif dicentang dan ada bukti. Bukti disimpan di `docs/evidence/` atau ditautkan dari file docs.
 
 - **Fase aktif:** SELESAI — semua fase lulus *(Fase 5 selesai 2026-11-28, 9/9 gate; Fase 6 selesai 2026-11-29 — release `v3.5.1-r2` ter-publish di GHCR, container E2E jalan dari image ter-publish)*
-- **Terakhir update:** 2026-11-29 (release 3.5.1-r2 ter-publish + **install aktif di NAS: app `aegisub-web` port 32770 via `casaos-cli`, TANPA login = D-016** + **mount penuh semua storage `/DATA`→`/data` + `/media` = D-017**, bukti `docs/evidence/fase6-install-noauth.png` + `fase6-storage-all.png`; container uji dihapus)
+- **Terakhir update:** 2026-11-29 (malam) — **perbaikan tile dashboard**: install lama via `casaos-cli` ternyata tidak mem-parse `x-casaos` → tile URL `:unknown`, klik redirect balik ke dashboard (laporan operator). Fix = uninstall + reinstall via **UI Custom Install** dengan compose bersih → appid kini **`custom__kr2ck669`** (port 32770, ikon Aegisub, klik tile membuka app) = **D-018**; ikon di-set via Edit → Custom icon url. Regresi auth akibat timpaan `compose-noauth.yml` saat apply D-017 juga ditutup (HTTP 200 tanpa login terverifikasi ulang) — addendum D-016. Healthcheck compose dibenerin (`bash -c` untuk `/dev/tcp`, dash gagal selamanya) = **D-019**. Bukti: `docs/evidence/fase6-tile-fixed.png`, `fase6-tile-icon-url.png`
 - **Handoff terakhir:** `docs/HANDOFF.md`
 - **Repositori:** `H:\project\gemini cli\aegisub` (branch `main`)
 - **Target akhir:** satu app ZimaOS (Docker + compose `x-casaos`) yang menjalankan Aegisup upstream penuh, diakses dari browser, terasa seperti desktop.

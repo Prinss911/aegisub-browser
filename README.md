@@ -27,6 +27,14 @@ sekali, langsung masuk.
 5. Install → tunggu image ditarik → buka app dari dashboard ZimaOS.
 6. Login dengan `aegisub` + password yang tadi di-set → selamat subtitle-an!
 
+> **Tile dashboard:** kalau ikon app masih kotak default dan/atau klik tile malah
+> balik ke dashboard, itu karena install lewat jalur CLI/layar lain tidak membaca
+> metadata app — **wajib install lewat "Install Custom App" (Import → Docker
+> compose)** seperti langkah di atas. Ikon juga di-set manual sekali: menu `…` di
+> tile → **Manage/Edit** → hover kotak ikon → **Custom icon url** → paste
+> `https://raw.githubusercontent.com/reffbtc/aegisub-browser/main/docker/aegisub.svg`
+> → Save (lihat [docs/DECISIONS.md](docs/DECISIONS.md) D-018).
+
 > Image di-publish otomatis ke `ghcr.io/reffbtc/aegisub-browser` oleh GitHub Actions
 > setiap tag rilis (tag = versi Aegisub + suffix revisi packaging seperti `-r2`,
 > tidak ada `:latest` untuk install; Aegisub upstream tetap pin v3.5.1).
@@ -101,6 +109,7 @@ Tailscale yang sudah jalan di NAS ini. Panduan lengkap: [docs/NETWORKING.md](doc
 - **IME CJK tidak aktif** (Ctrl+Spasi tidak berubah) → restart container dulu (profile IME di-seed otomatis saat boot, lihat `docs/DECISIONS.md` D-014); kalau masih ngeyel, cek `docker exec <container> fcitx5-remote` lewat SSH — harus merespons.
 - **Lupa password** → edit compose di UI ZimaOS, ubah `PASSWORD`, save → app restart.
 - **Video lambat** → preview 1080p butuh CPU; kecilkan zoom preview atau gunakan file yang lebih ringan untuk timing.
+- **Status app "unhealthy"** → compose versi lama memakai `/dev/tcp` di healthcheck tanpa `bash` (dash tidak punya fitur itu → selalu gagal). Compose repo sudah diperbaiki (D-019); untuk install lama, edit compose app-nya di UI ZimaOS dan ganti baris `test:` healthcheck menjadi `bash -c '(echo > /dev/tcp/127.0.0.1/3000)' 2>/dev/null || exit 1`. Aegisub sendiri tetap jalan normal walau badge ini muncul.
 
 ## Sudah diuji end-to-end (bukti di `docs/evidence/fase5/`)
 

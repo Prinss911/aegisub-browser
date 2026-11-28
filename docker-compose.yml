@@ -34,9 +34,11 @@ services:
       - /media:/media
     ports:
       - "32770:3000"
-    # TCP-level health: any HTTP answer (incl. 401 from the auth layer) means alive.
+    # TCP-level health: any successful connect means alive. /dev/tcp exists only
+    # in bash, so the check must run bash explicitly — CMD-SHELL uses /bin/sh
+    # (dash on Ubuntu) and would report unhealthy forever otherwise (D-018).
     healthcheck:
-      test: ["CMD-SHELL", "(echo > /dev/tcp/127.0.0.1/3000) 2>/dev/null || exit 1"]
+      test: ["CMD-SHELL", "bash -c '(echo > /dev/tcp/127.0.0.1/3000)' 2>/dev/null || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
