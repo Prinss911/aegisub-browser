@@ -1,0 +1,9 @@
+#!/bin/sh
+# Supervised Aegisub launcher for the KasmVNC session.
+# Starts the fcitx5 IME daemon (CJK typing gate), then restarts Aegisub
+# whenever it exits, so a crash never leaves a blank desktop.
+fcitx5 -d 2>/dev/null
+while true; do
+  aegisub
+  sleep 2
+done

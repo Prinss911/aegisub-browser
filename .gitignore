@@ -1,0 +1,14 @@
+# Secrets / local environment
+.nas.env
+.nas-askpass.sh
+*.env.local
+
+# Build & test artifacts
+build/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+
+# Evidence raw dumps (keep distilled docs; screenshots kept intentionally)
+docs/evidence/*.log

@@ -1,0 +1,55 @@
+# Aegisub in the browser — ZimaOS/CasaOS app (x-casaos metadata block included).
+# Install via ZimaOS App Store "Custom Install": paste this file, adjust PASSWORD.
+#
+# Image is published by GitHub Actions on tag push (see .github/workflows/build-image.yml).
+# Pin note (ZimaOS requirement): the image tag is the Aegisub version, never :latest.
+name: aegisub-web
+services:
+  aegisub-web:
+    image: ghcr.io/reffbtc/aegisub-browser:3.5.1
+    container_name: aegisub-web
+    restart: unless-stopped
+    # Auth (D-008): the app self-auths via the KasmVNC NGINX layer.
+    # CHANGE the default password before installing (D-013).
+    environment:
+      - CUSTOM_USER=aegisub
+      - PASSWORD=changeme
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Jakarta
+      - TITLE=Aegisub
+    volumes:
+      # Aegisub config + FFMS2 indices persist here (survives restarts/updates)
+      - /DATA/AppData/$AppID/config:/config/.aegisub
+      # User-installed fonts; fontconfig scans this dir (Dockerfile /etc/fonts/local.conf)
+      - /DATA/AppData/$AppID/fonts:/config/fonts
+      # Media library (video/audio to subtitle); save .ass next to your videos
+      - /DATA/Media:/data/media
+    ports:
+      - "32770:3000"
+    # TCP-level health: any HTTP answer (incl. 401 from the auth layer) means alive.
+    healthcheck:
+      test: ["CMD-SHELL", "(echo > /dev/tcp/127.0.0.1/3000) 2>/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    mem_limit: 4g
+    cpus: 4
+    x-casaos:
+      architectures:
+        - amd64
+      main: aegisub-web
+      author: reffbtc
+      category: Media
+      port_map: "32770"
+      scheme: http
+      index: /
+      icon: https://raw.githubusercontent.com/reffbtc/aegisub-browser/main/docker/aegisub.svg
+      title:
+        en_US: Aegisub
+      tagline:
+        en_US: Editor subtitle di browser
+      description:
+        en_US: Aegisub 3.5.1 penuh (timing, typesetting, karaoke templater, Automation Lua, audio & video) yang dijalankan di browser via KasmVNC — autosave, font CJK+emoji, input Jepang/Mandarin/Korea, file di /DATA/Media.
+      developer: TypesettingTools (upstream) — packaging reffbtc
